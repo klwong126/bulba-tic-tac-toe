@@ -7,7 +7,8 @@
   var DEFAULT_NAMES = { 1: 'Player 1', 2: 'Player 2' };
   var AI = 2;                 // the computer always plays the pink creature
   var AI_DELAY = 550;         // ms of "thinking" before the computer moves
-  var STORE = 'seedling-ttt-settings';
+  var STORE = 'bulba-ttt-settings';
+  var OLD_STORE = 'seedling-ttt-settings'; // pre-rename key, still read so saved settings carry over
 
   var state = T.createGame();
   var scores = { 1: 0, 2: 0, draw: 0 };
@@ -41,7 +42,7 @@
   }
   function loadSettings() {
     try {
-      var s = JSON.parse(localStorage.getItem(STORE) || '{}');
+      var s = JSON.parse(localStorage.getItem(STORE) || localStorage.getItem(OLD_STORE) || '{}');
       if (s.mode === 'pvp' || s.mode === 'ai') mode = s.mode;
       if (['easy', 'medium', 'hard'].indexOf(s.difficulty) !== -1) difficulty = s.difficulty;
     } catch (e) { /* ignore */ }
