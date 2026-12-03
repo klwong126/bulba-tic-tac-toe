@@ -1,0 +1,374 @@
+:root {
+  --bg-1: #e6f5f2;
+  --bg-2: #cfe9e4;
+  --ink: #23403b;
+  --muted: #5f7f7a;
+  --card: #ffffffd0;
+  --cell: #f6fbfa;
+  --cell-hover: #e8f6f2;
+  --frame: #8fc6bd;
+  --frame-dark: #6faea4;
+  --win: #fff3b8;
+  --win-ring: #ffd257;
+  --focus: #2f6fdf;
+  --radius: 18px;
+}
+
+/* Player accents */
+.p1 { --accent: #2f7a5c; --accent-soft: #d8f1e8; }
+.p2 { --accent: #c45a3a; --accent-soft: #ffe3da; }
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, #ffffffa0 0 10%, transparent 38%),
+    radial-gradient(circle at 92% 92%, #b6e0cf90 0 8%, transparent 42%),
+    linear-gradient(165deg, var(--bg-1), var(--bg-2));
+}
+
+/* The whole app fits one screen: fixed-height parts stack, the board takes what's left. */
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;               /* visible height, allowing for mobile browser bars */
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.app > * { flex: none; }
+
+header h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+header h1::before { content: "🌱 "; }
+.tagline { margin: 4px 0 12px; color: var(--muted); }
+
+/* ---------- Mode bar ---------- */
+.modebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #ffffff80;
+  box-shadow: inset 0 1px 3px #23403b1f;
+}
+.seg button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.seg button[aria-checked="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #23403b26;
+}
+.seg button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.difficulty select {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 30px 8px 14px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2323403b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  box-shadow: 0 1px 4px #23403b26;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.difficulty select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.difficulty[hidden] { display: none; }
+
+/* ---------- Scoreboard ---------- */
+.scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.player-card, .draw-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 8px;
+  box-shadow: 0 2px 8px #23403b1a;
+  border: 3px solid transparent;
+  transition: border-color 0.2s, background 0.2s;
+}
+.player-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+}
+.player-card.active { border-color: var(--accent); }
+.player-card.winner { background: var(--accent-soft); border-color: var(--accent); }
+.draw-card { display: flex; align-items: center; justify-content: center; min-width: 64px; }
+
+.avatar { width: 64px; height: 52px; display: block; }
+
+.name-label { display: block; width: 100%; }
+.name-label input {
+  width: 100%;
+  max-width: 160px;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  color: var(--accent);
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 10px;
+  padding: 2px 6px;
+  text-overflow: ellipsis;
+}
+.name-label input:not([readonly]):hover { border-color: #23403b30; }
+.name-label input:not([readonly]):focus { outline: none; border-color: var(--focus); background: #fff; }
+.name-label input[readonly] { cursor: default; }
+
+.score { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.score > span { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score small { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+
+/* ---------- Status pill ---------- */
+.status {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 10px 0 8px;
+  padding: 4px 16px 4px 8px;
+  border-radius: 999px;
+  background: #ffffffb0;
+  box-shadow: 0 1px 4px #23403b1a;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent, var(--ink));
+}
+.status.draw { color: var(--ink); padding-left: 16px; }
+.status-icon { width: 40px; height: 34px; display: block; flex: none; }
+.status-icon:empty { display: none; }
+#status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dots { display: none; gap: 3px; margin-left: -2px; }
+.status.thinking .dots { display: inline-flex; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: blink 1s infinite; }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+/* ---------- Board ---------- */
+/* .board-wrap takes all remaining height; the board is the largest square that fits. */
+.board-wrap {
+  flex: 1 1 auto;
+  min-height: 150px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.board {
+  --gap: 10px;
+  --pad: 12px;
+  --size: clamp(40px, calc((min(100cqw, 100cqh) - 2 * var(--pad) - 2 * var(--gap) - 10px) / 3), 136px);
+  --cell-pad: calc(var(--size) * 0.07);
+  display: grid;
+  grid-template-columns: repeat(3, var(--size));
+  gap: var(--gap);
+  padding: var(--pad);
+  width: max-content;
+  background: linear-gradient(180deg, var(--frame), var(--frame-dark));
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: inset 0 2px 0 #ffffff50, inset 0 -4px 0 #00000020, 0 8px 20px #23403b33;
+}
+.board [role="row"] { display: contents; }
+
+.cell {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--cell);
+  box-shadow: inset 0 -4px 0 #23403b14, 0 1px 0 #ffffff80;
+  padding: var(--cell-pad);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.board:not(.locked) .cell[aria-disabled="false"]:hover { background: var(--cell-hover); }
+.cell[aria-disabled="true"] { cursor: default; }
+.cell:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+
+/* Every piece shares one cropped frame, so contain + centre aligns them identically. */
+.cell .creature {
+  object-position: center 60%;
+  transform-origin: 50% 85%;
+}
+
+/* Hover preview of the piece you're about to plant (mouse/trackpad only) */
+@media (hover: hover) {
+  .board:not(.locked) .cell[aria-disabled="false"]:hover::after {
+    content: "";
+    position: absolute;
+    inset: var(--cell-pad);
+    background: center 60% / contain no-repeat;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .board.turn-p1:not(.locked) .cell[aria-disabled="false"]:hover::after { background-image: url("assets/creature-p1.png"); }
+  .board.turn-p2:not(.locked) .cell[aria-disabled="false"]:hover::after { background-image: url("assets/creature-p2.png"); }
+}
+
+.cell.win {
+  background: var(--win);
+  box-shadow: 0 0 0 4px var(--win-ring), 0 0 22px 4px #ffe58a;
+}
+.cell.pop .creature { animation: pop 0.28s ease-out; }
+
+/* Every winning piece bounces, in sync. The piece that completed the line pops first;
+   the 0.28s delay on all three lets that pop finish so the bounces start together. */
+.cell.win .creature { animation: bounce 0.45s ease-in-out 0.28s infinite alternate; }
+.cell.win.pop .creature {
+  animation: pop 0.28s ease-out, bounce 0.45s ease-in-out 0.28s infinite alternate;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+  70% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes bounce {
+  from { transform: translateY(0) scale(1.04, 0.96); }
+  to { transform: translateY(-10%) scale(0.98, 1.02); }
+}
+
+/* Creature art: every variant shares one tightly cropped frame (assets/creature-p*.png) */
+.creature {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.btn {
+  font: inherit;
+  font-weight: 800;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2px solid #23403b30;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 0 #23403b26;
+  transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: #3f8f5a; border-color: #2e6e44; color: #fff; }
+.btn.primary.attention { animation: nudge 1.4s ease-in-out infinite; }
+.btn.subtle { background: transparent; box-shadow: none; }
+.btn kbd {
+  font: inherit;
+  font-size: 0.7rem;
+  padding: 1px 5px;
+  margin-left: 4px;
+  border-radius: 5px;
+  background: #00000014;
+}
+.btn.primary kbd { background: #ffffff30; }
+@keyframes nudge {
+  0%, 100% { box-shadow: 0 2px 0 #23403b26, 0 0 0 0 #3f8f5a66; }
+  50% { box-shadow: 0 2px 0 #23403b26, 0 0 0 8px #3f8f5a00; }
+}
+
+.hint { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Touch screens: keyboard hints are no use */
+@media (hover: none) {
+  .hint, .btn kbd { display: none; }
+}
+
+/* Phones: compact everything above and below the board so it gets the most room */
+@media (max-width: 600px), (max-height: 760px) {
+  .app { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  header h1 { font-size: 1.3rem; }
+  .tagline { display: none; }
+  .modebar { margin: 8px 0; gap: 6px; }
+  .seg button { padding: 6px 12px; }
+  .difficulty select { padding: 6px 28px 6px 12px; font-size: 16px; } /* 16px stops iOS zooming */
+  .scoreboard { gap: 6px; }
+  .player-card, .draw-card { padding: 4px 6px; border-radius: 14px; }
+  .player-card { gap: 0; }
+  .avatar { width: 50px; height: 40px; }
+  .name-label input { font-size: 16px; padding: 1px 4px; }
+  .score { flex-direction: row; justify-content: center; align-items: baseline; gap: 4px; }
+  .score > span { font-size: 1.15rem; }
+  .score small { margin: 0; }
+  .draw-card { min-width: 54px; }
+  .draw-card .score { flex-direction: column; align-items: center; }
+  .status { font-size: 1rem; min-height: 38px; margin: 6px 0 4px; padding: 2px 14px 2px 6px; }
+  .status-icon { width: 34px; height: 28px; }
+  .board { --gap: 7px; --pad: 9px; --radius: 14px; }
+  .controls { gap: 8px; margin-top: 8px; }
+  .btn { padding: 8px 14px; font-size: 0.95rem; min-height: 42px; }
+  .hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

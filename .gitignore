@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Kept local only (not published): original artwork, source cutout, tests, Claude notes, local server config
+images.jpg
+assets/creature.png
+tests.html
+tests.js
+CLAUDE.md
+.claude/
